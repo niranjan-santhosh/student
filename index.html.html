@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animated Parking Management System (Linked List)</title>
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        height: 100vh;
+        color: white;
+        background: radial-gradient(circle at top left, #1b2735, #090a0f);
+        overflow: hidden;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 2rem;
+        color: #00f3ff;
+        text-shadow: 0 0 15px #00f3ff;
+    }
+
+    /* === Background Animation === */
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.4;
+        filter: blur(70px);
+        animation: moveBlobs 20s infinite alternate ease-in-out;
+    }
+
+    .blob1 {
+        width: 350px; height: 350px;
+        background: #ff00ff;
+        top: 10%; left: 15%;
+        animation-delay: 0s;
+    }
+
+    .blob2 {
+        width: 400px; height: 400px;
+        background: #00f3ff;
+        bottom: 15%; right: 20%;
+        animation-delay: 5s;
+    }
+
+    .blob3 {
+        width: 300px; height: 300px;
+        background: #ffcc00;
+        top: 60%; left: 40%;
+        animation-delay: 10s;
+    }
+
+    @keyframes moveBlobs {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(60px, -60px) scale(1.2); }
+        100% { transform: translate(-60px, 60px) scale(1); }
+    }
+
+    /* === Container === */
+    .container {
+        position: relative;
+        z-index: 2;
+        width: 90%;
+        max-width: 1000px;
+        margin: auto;
+        background: rgba(255,255,255,0.05);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    }
+
+    .form-section {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    input {
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        width: 180px;
+    }
+
+    button {
+        background: linear-gradient(45deg, #00f3ff, #ff00ff);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+        box-shadow: 0 0 15px #00f3ff;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px #ff00ff;
+    }
+
+    /* === Visual Linked List === */
+    #visual {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .node {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,255,255,0.15);
+        border: 2px solid #00f3ff;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px #00f3ff;
+        color: white;
+        font-weight: 600;
+        transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .arrow {
+        font-size: 1.8rem;
+        color: #ff00ff;
+        animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 10px #ff00ff; }
+        to { text-shadow: 0 0 25px #00f3ff; }
+    }
+
+    /* === Table Section === */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+        text-align: center;
+        color: white;
+        font-size: 1rem;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+    }
+
+    th, td {
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding: 10px;
+    }
+
+    th {
+        background: rgba(0,255,255,0.1);
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+</style>
+</head>
+<body>
+    <!-- Animated Blobs Background -->
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+
+    <h1>🚗 Parking Management System (Linked List Visualization)</h1>
+
+    <div class="container">
+        <div class="form-section">
+            <input type="text" id="vehicleNumber" placeholder="Vehicle Number">
+            <input type="text" id="ownerName" placeholder="Owner Name">
+            <button onclick="addVehicle()">Add Vehicle</button>
+            <button onclick="removeVehicle()">Remove Vehicle</button>
+            <button onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div id="visual"></div>
+
+        <table id="vehicleTable">
+            <thead>
+                <tr>
+                    <th>Slot</th>
+                    <th>Vehicle Number</th>
+                    <th>Owner Name</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <footer>Developed by Ganesh | Parking System using Linked List © 2025</footer>
+
+<script>
+    let parkingList = [];
+
+    function renderList() {
+        const visual = document.getElementById("visual");
+        const tbody = document.querySelector("#vehicleTable tbody");
+        visual.innerHTML = "";
+        tbody.innerHTML = "";
+
+        parkingList.forEach((vehicle, index) => {
+            // Create visual node
+            const node = document.createElement("div");
+            node.className = "node";
+            node.textContent = `${vehicle.number}`;
+            node.style.opacity = "0";
+            node.style.transform = "translateY(-30px)";
+            visual.appendChild(node);
+
+            // Fade in animation
+            setTimeout(() => {
+                node.style.opacity = "1";
+                node.style.transform = "translateY(0)";
+            }, 100 * index);
+
+            if (index < parkingList.length - 1) {
+                const arrow = document.createElement("div");
+                arrow.className = "arrow";
+                arrow.textContent = "→";
+                visual.appendChild(arrow);
+            }
+
+            // Table row
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${vehicle.number}</td>
+                <td>${vehicle.owner}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function addVehicle() {
+        const number = document.getElementById("vehicleNumber").value.trim();
+        const owner = document.getElementById("ownerName").value.trim();
+
+        if (number === "" || owner === "") {
+            alert("Please fill both fields!");
+            return;
+        }
+
+        parkingList.push({ number, owner });
+        renderList();
+
+        document.getElementById("vehicleNumber").value = "";
+        document.getElementById("ownerName").value = "";
+    }
+
+    function removeVehicle() {
+        const number = document.getElementById("vehicleNumber").value.trim();
+        if (number === "") {
+            alert("Enter the vehicle number to remove!");
+            return;
+        }
+
+        const index = parkingList.findIndex(v => v.number === number);
+        if (index !== -1) {
+            parkingList.splice(index, 1);
+            renderList();
+        } else {
+            alert("Vehicle not found!");
+        }
+
+        document.getElementById("vehicleNumber").value = "";
+        document.getElementById("ownerName").value = "";
+    }
+
+    function clearAll() {
+        if (parkingList.length === 0) {
+            alert("No vehicles to clear!");
+            return;
+        }
+
+        parkingList = [];
+        renderList();
+    }
+</script>
+</body>
+</html>
